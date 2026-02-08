@@ -48,9 +48,6 @@ async function seed() {
   throw new Error("❌ Error: One or more departments not found/created!");
 }
 
-if (!johnDoe || !sarahManager || !mikeAccountant || !adminUser || !emilyChen || !davidKim || !lisaWong || !tomAnderson) {
-    throw new Error("❌ Error: Failed to create one or more users!");
-  }
 
   // Create users
   const userPassword = await bcrypt.hash('user123', 10);
