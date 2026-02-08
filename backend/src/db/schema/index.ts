@@ -79,6 +79,7 @@ export const auditLogs = pgTable('audit_logs', {
   createdAt: timestamp('created_at').defaultNow(),
 });
 
+
 // Refresh tokens table
 export const refreshTokens = pgTable("refresh_tokens", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -102,6 +103,18 @@ export const notifications = pgTable('notifications', {
   message: text('message').notNull(),
   isRead: boolean('is_read').default(false),
   readAt: timestamp('read_at'),
+  createdAt: timestamp('created_at').defaultNow(),
+});
+
+// Activity logs table (general: login, logout, user management, etc.)
+export const activityLogs = pgTable('activity_logs', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  userId: uuid('user_id').references(() => users.id),
+  userName: varchar('user_name', { length: 255 }).notNull(),
+  action: varchar('action', { length: 50 }).notNull(),
+  comment: text('comment'),
+  ipAddress: varchar('ip_address', { length: 45 }),
+  userAgent: text('user_agent'),
   createdAt: timestamp('created_at').defaultNow(),
 });
 
@@ -165,8 +178,16 @@ export const auditLogsRelations = relations(auditLogs, ({ one }) => ({
   }),
 }));
 
-
-
+export const notificationsRelations = relations(notifications, ({ one }) => ({
+  user: one(users, {
+    fields: [notifications.userId],
+    references: [users.id],
+  }),
+  request: one(refundRequests, {
+    fields: [notifications.requestId],
+    references: [refundRequests.id],
+  }),
+}));
 
 // Types
 export type User = typeof users.$inferSelect;
@@ -193,5 +214,8 @@ export type NotificationWithRequest = Notification & {
     title: string;
     status: string;
   } | null;
-};  
+};
+
+export type ActivityLog = typeof activityLogs.$inferSelect;
+export type NewActivityLog = typeof activityLogs.$inferInsert;
 
